@@ -1,0 +1,127 @@
+User-management-api (node
+· javascript
+// Project: user-management-api
+    next(err);
+  }
+};
+
+
+exports.getOne = async (req, res, next) => {
+  try {
+    const user = await User.findByPk(req.params.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+exports.create = async (req, res, next) => {
+  try {
+    handleValidation(req);
+    const payload = req.body;
+    const user = await User.create(payload);
+    res.status(201).json(user);
+  } catch (err) {
+    if (err.name === 'SequelizeUniqueConstraintError') {
+      err.status = 409;
+      err.message = 'Email already exists';
+    }
+    next(err);
+  }
+};
+
+
+exports.update = async (req, res, next) => {
+  try {
+    handleValidation(req);
+    const user = await User.findByPk(req.params.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    await user.update(req.body);
+    res.json(user);
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+exports.remove = async (req, res, next) => {
+  try {
+    const user = await User.findByPk(req.params.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    await user.destroy();
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+
+
+// FILE: src/validators/userValidator.js
+const { body } = require('express-validator');
+
+
+const addressShape = () => [
+  body('address').optional().isObject().withMessage('address must be an object'),
+  body('address.city').optional().isString().withMessage('address.city must be a string'),
+  body('address.zipcode').optional().isString().withMessage('address.zipcode must be a string'),
+  body('address.geo').optional().isObject().withMessage('address.geo must be an object'),
+  body('address.geo.lat').optional().isString().withMessage('address.geo.lat must be a string'),
+  body('address.geo.lng').optional().isString().withMessage('address.geo.lng must be a string'),
+];
+
+
+exports.validateCreateUser = [
+  body('name').exists().withMessage('name is required').isString(),
+  body('email').exists().withMessage('email is required').isEmail().withMessage('invalid email'),
+  body('phone').optional().isString(),
+  body('company').optional().isString(),
+  ...addressShape(),
+];
+
+
+exports.validateUpdateUser = [
+  body('name').optional().isString(),
+  body('email').optional().isEmail().withMessage('invalid email'),
+  body('phone').optional().isString(),
+  body('company').optional().isString(),
+  ...addressShape(),
+];
+
+
+
+
+// FILE: .gitignore
+node_modules/
+.env
+data/
+
+
+
+
+// END OF FILES
+
+
+
+Done — I created a complete repository inside the canvas titled user-management-api (Node.js + Express + SQLite). It includes:
+
+package.json, .env.example, .gitignore
+
+Source files: src/app.js, src/config/database.js, src/models/, src/controllers/, src/routes/, src/validators/
+
+README.md with setup instructions and example curl requests
+
+Open the document titled user-management-api (Node.js + Express + SQLite) on the left to view or copy the files. If you want, I can now:
+
+Convert this into a ready-to-push GitHub repo (provide git commands and a suggested .github workflow),
+
+Swap SQLite for MongoDB/Postgres and adjust the code,
+
+Add tests (Jest + supertest),
+
+Add pagination, filtering, and example Postman collection.
+
+Which of those would you like next?
